@@ -343,17 +343,61 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #pal .palette-grid .c img.nt{height:40px;max-height:40px}
 }
 
+
+/* ===== Supabase authentication gate ===== */
+body.auth-pending #app{display:none!important}
+#authGate{display:none;min-height:100vh;box-sizing:border-box;padding:26px 16px;align-items:center;justify-content:center;background:var(--page,#eef1f2);color:var(--ink,#243238)}
+body.auth-pending #authGate{display:flex}
+.auth-card{width:min(100%,430px);padding:30px;background:var(--base,#fff);border:1px solid var(--line,#dce4e6);border-radius:22px;box-shadow:0 16px 48px rgba(20,40,45,.10)}
+.auth-brand{font-size:26px;font-weight:850;letter-spacing:-.8px;margin:0 0 5px}
+.auth-sub{color:var(--mut,#738188);font-size:13px;margin:0 0 24px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--well,#f0f4f5);border-radius:12px;margin-bottom:22px}
+.auth-tabs button{height:39px;border:0;border-radius:9px;background:transparent;color:var(--mut,#738188);font:inherit;font-weight:750;cursor:pointer}
+.auth-tabs button.active{background:var(--base,#fff);color:var(--teal,#397f7b);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.auth-field{display:block;margin:0 0 15px;font-size:12px;font-weight:750;color:var(--mut,#738188)}
+.auth-field input{display:block;width:100%;height:46px;margin-top:7px;padding:0 13px;border:1px solid var(--line,#dce4e6);border-radius:11px;background:var(--surf,#f8fafb);color:var(--ink,#243238);font:inherit;font-size:14px;outline:none}
+.auth-field input:focus{border-color:var(--teal2,#579b96);box-shadow:0 0 0 3px rgba(57,127,123,.12)}
+#authSubmit{width:100%;height:47px;margin-top:5px;border:0;border-radius:12px;background:var(--teal,#397f7b);color:white;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#authSubmit:disabled{opacity:.6;cursor:wait}
+#authMessage{min-height:20px;margin:14px 0 0;font-size:12px;line-height:1.5;color:var(--mut,#738188)}
+#authMessage.error{color:#c14e4e}#authMessage.success{color:#2d8a68}
+.auth-note{margin:20px 0 0;padding-top:15px;border-top:1px solid var(--line,#dce4e6);font-size:11px;color:var(--mut,#738188);text-align:center}
+#accountBar{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+#accountBar[hidden]{display:none!important}
+#accountEmail{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:12px;font-weight:650}
+#accountLogout{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:9px;padding:7px 11px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+@media(max-width:600px){.auth-card{padding:23px 19px}.auth-brand{font-size:24px}#accountEmail{max-width:105px}header.top{padding-left:14px;padding-right:14px}}
+
 </style></head>
-<body>
+<body class="auth-pending">
+<div id="authGate" role="main" aria-label="Beatwright account">
+  <section class="auth-card">
+    <h1 class="auth-brand">Beatwright</h1>
+    <p class="auth-sub">Your charting workspace, wherever you are.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Account action">
+      <button type="button" id="authLoginTab" class="active" role="tab" aria-selected="true">Log in</button>
+      <button type="button" id="authSignupTab" role="tab" aria-selected="false">Create account</button>
+    </div>
+    <form id="authForm">
+      <label class="auth-field">Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label class="auth-field">Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required></label>
+      <button id="authSubmit" type="submit">Log in</button>
+      <p id="authMessage" role="status" aria-live="polite"></p>
+    </form>
+    <p class="auth-note">Authentication secured by Supabase</p>
+  </section>
+</div>
 <div id="app">
 <header class="top">
   <div class="brand">Beatwright <small>chart maker</small></div>
   <span id="msg">Ready</span>
+  <div id="accountBar" hidden><span id="accountEmail"></span><button id="accountLogout" type="button">Log out</button></div>
 </header>
 <main><aside id="side"></aside><section id="list"></section></main>
 </div>
 <input type="file" id="fin" multiple accept=".bms,.ido,.txt" hidden>
 <input type="file" id="aud" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const KEYB64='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';
@@ -823,6 +867,116 @@ side();setMode(4);
 let sMode='light',sSkin='classic';try{sMode=localStorage.getItem('cm-mode')||'light';sSkin=localStorage.getItem('cm-skin')||'classic'}catch(e){}
 if(!['light','dark'].includes(sMode))sMode='light';if(sSkin==='industrial')sSkin='gearfight';if(!['classic','gearfight','retro'].includes(sSkin))sSkin='classic';
 document.documentElement.dataset.mode=sMode;document.documentElement.dataset.skin=sSkin;paintLook();
+</script>
+<script>
+
+
+/* ===== Beatwright Supabase Auth ===== */
+(()=>{
+  const SUPABASE_URL='https://bpwknyqljqikcduawcce.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_K_2HG-K_uTRYrjBVl5UNNw_urlaL4C8';
+  const gate=document.getElementById('authGate');
+  const form=document.getElementById('authForm');
+  const emailInput=document.getElementById('authEmail');
+  const passwordInput=document.getElementById('authPassword');
+  const submit=document.getElementById('authSubmit');
+  const message=document.getElementById('authMessage');
+  const loginTab=document.getElementById('authLoginTab');
+  const signupTab=document.getElementById('authSignupTab');
+  const accountBar=document.getElementById('accountBar');
+  const accountEmail=document.getElementById('accountEmail');
+  const logout=document.getElementById('accountLogout');
+  let mode='login';
+
+  const setMessage=(text,type='')=>{message.textContent=text;message.className=type;};
+  const setMode=(next)=>{
+    mode=next;
+    const signup=mode==='signup';
+    loginTab.classList.toggle('active',!signup);
+    signupTab.classList.toggle('active',signup);
+    loginTab.setAttribute('aria-selected',String(!signup));
+    signupTab.setAttribute('aria-selected',String(signup));
+    submit.textContent=signup?'Create account':'Log in';
+    passwordInput.autocomplete=signup?'new-password':'current-password';
+    setMessage('');
+  };
+  loginTab.addEventListener('click',()=>setMode('login'));
+  signupTab.addEventListener('click',()=>setMode('signup'));
+
+  const showSession=(session)=>{
+    const signedIn=!!session?.user;
+    document.body.classList.toggle('auth-pending',!signedIn);
+    accountBar.hidden=!signedIn;
+    if(signedIn){
+      accountEmail.textContent=session.user.email||'Signed in';
+      accountEmail.title=session.user.email||'';
+      gate.style.display='none';
+    }else{
+      gate.style.display='flex';
+      accountEmail.textContent='';
+    }
+  };
+
+  if(!window.supabase?.createClient){
+    setMessage('Could not load the authentication library. Check your internet connection and reload.','error');
+    return;
+  }
+  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+
+  form.addEventListener('submit',async(e)=>{
+    e.preventDefault();
+    const email=emailInput.value.trim();
+    const password=passwordInput.value;
+    if(!email||!password){setMessage('Enter your email and password.','error');return;}
+    submit.disabled=true;
+    submit.textContent=mode==='signup'?'Creating account…':'Logging in…';
+    setMessage('');
+    try{
+      if(mode==='signup'){
+        const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+        if(error)throw error;
+        if(data.session){
+          setMessage('Account created. You are now signed in.','success');
+          showSession(data.session);
+        }else{
+          setMode('login');
+          setMessage('Account created. Check your email and confirm your address before logging in.','success');
+        }
+      }else{
+        const {data,error}=await client.auth.signInWithPassword({email,password});
+        if(error)throw error;
+        showSession(data.session);
+      }
+    }catch(error){
+      let msg=error?.message||'Authentication failed. Please try again.';
+      if(/invalid login credentials/i.test(msg))msg='Incorrect email or password.';
+      if(/user already registered/i.test(msg))msg='An account with this email already exists. Log in instead.';
+      setMessage(msg,'error');
+    }finally{
+      submit.disabled=false;
+      submit.textContent=mode==='signup'?'Create account':'Log in';
+    }
+  });
+
+  logout.addEventListener('click',async()=>{
+    logout.disabled=true;
+    const {error}=await client.auth.signOut();
+    logout.disabled=false;
+    if(error)alert('Could not log out: '+error.message);
+  });
+
+  client.auth.onAuthStateChange((_event,session)=>showSession(session));
+  client.auth.getSession().then(({data,error})=>{
+    if(error)setMessage('Could not restore your session: '+error.message,'error');
+    showSession(data?.session||null);
+  }).catch(()=>{
+    showSession(null);
+    setMessage('Could not connect to Supabase. Check your connection and reload.','error');
+  });
+})();
+
 </script>
 </body>
 </html>
